@@ -438,8 +438,9 @@ $('instalar').onclick = async () => {
   await aviso.prompt();
 };
 const yaInstalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+$('instalar').hidden = !!yaInstalada || self !== top;   // dentro de otra página no se puede instalar
 try {
-  navigator.serviceWorker?.register('sw.js').then(() => { $('instalar').hidden = !!yaInstalada; }, () => {});
+  navigator.serviceWorker?.register('sw.js').catch(() => {});
 } catch { /* donde no se puede instalar, se juega igual en el navegador */ }
 
 recuperar();
