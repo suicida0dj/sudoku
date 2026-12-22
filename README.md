@@ -12,11 +12,12 @@ Para jugar al sudoku y compartirlo fácilmente con amigos, sin tiendas de aplica
 
 ## Qué tiene
 
-- 12 sudokus en tres niveles: fácil, normal y difícil. Todos tienen solución única.
+- Cientos de sudokus en tres niveles: fácil, normal y difícil. Todos tienen solución única.
+- Los sudokus completados no vuelven a salir hasta que se acaban los de ese nivel.
 - Aviso cuando un número ya está en la fila, la columna o la caja.
 - Pista, deshacer, borrar y resolver.
 - Contador de casillas vacías y de jugadas aceptadas y rechazadas.
-- La partida se guarda en el propio móvil para seguir más tarde.
+- Las partidas se guardan solas en el propio móvil y puedes tener varias a medias.
 - Modo claro y oscuro.
 
 ## Cómo instalarlo
@@ -28,13 +29,14 @@ Si te llega por WhatsApp u otra app, ábrelo antes en el navegador.
 
 ## Quién lo ha hecho
 
-Creado por [suicida0dj](https://github.com/suicida0dj). Nació como un juego de consola en Java. Esta versión para móvil, que lleva las mismas reglas y los mismos sudokus a HTML, CSS y JavaScript, se hizo con ayuda de Claude.
+Creado por [suicida0dj](https://github.com/suicida0dj). Nació como un juego de consola en Java. Esta versión para móvil, que lleva las mismas reglas a HTML, CSS y JavaScript, se hizo con ayuda de Claude.
 
 ## Archivos
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | El juego completo: pantalla, estilos y reglas |
+| `index.html` | El juego: pantalla, estilos y reglas |
+| `sudokus.js` | Los sudokus de cada nivel |
 | `sw.js` | Guarda la app para jugar sin internet |
 | `manifest.webmanifest` | Nombre, colores e iconos de la app instalada |
 | `icono-*.png` | Iconos |

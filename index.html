@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sudoku de suicida0dj</title>
-<meta name="claude:search" content="Juego de sudoku para el móvil, en español. Se elige dificultad fácil, normal o difícil, se toca una casilla y se pone un número; avisa si choca con la fila, la columna o la caja. Tiene pista, deshacer, borrar y resolver. Fondo amarillo lápiz con tablero blanco y números en azul bolígrafo. También: sudoku game, puzzle de números 9x9.">
+<meta name="claude:search" content="Juego de sudoku para el móvil, en español. Se elige dificultad fácil, normal o difícil, se toca una casilla y se pone un número; avisa si choca con la fila, la columna o la caja. Tiene pista, deshacer, borrar y resolver, guarda varias partidas y no repite los sudokus completados. Fondo amarillo lápiz con tablero blanco y números en azul bolígrafo. También: sudoku game, puzzle de números 9x9.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffcc2e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#25221b" media="(prefers-color-scheme: dark)">
@@ -35,10 +35,11 @@ h1{font-weight:700;line-height:1.05;margin:0}
 /* Inicio */
 #inicio{min-height:100%;max-width:440px;margin:auto;padding:24px 20px;display:flex;flex-direction:column;justify-content:center;gap:20px}
 #inicio h1{font-size:clamp(38px,12vw,52px)}
-#inicio svg{width:100%;max-height:38vh;display:block}
+#inicio svg{width:100%;max-height:30vh;display:block}
 .niveles{display:grid;gap:10px}
 .niveles button,#continuar{min-height:56px;border-radius:14px;padding:8px 18px;font-weight:700;font-size:19px;background:var(--papel);display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
-.niveles small{font-weight:400;font-size:15px}
+.niveles button{justify-content:center}
+#continuar small{font-weight:400;font-size:15px}
 #continuar{background:var(--tecla);color:var(--teclat)}
 .enlace{background:none;text-decoration:underline;text-underline-offset:4px;min-height:44px;font-weight:500}
 
@@ -79,6 +80,12 @@ dialog li{margin-bottom:6px}
 .botones{display:grid;gap:8px;margin-top:16px}
 .botones button{min-height:48px;border-radius:12px;font-weight:700;background:var(--zona)}
 .botones .si{background:var(--tecla);color:var(--teclat)}
+#lista{display:grid;gap:8px}
+#lista div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+#lista button{min-height:56px;border-radius:12px;padding:6px 14px;background:var(--zona);text-align:left;line-height:1.3}
+#lista small{display:block;font-size:14px}
+#lista .quitar{text-align:center;font-weight:500}
+#lista .seguro{background:var(--malf);color:var(--mal)}
 
 @media(min-width:680px) and (max-height:760px){
   #partida{max-width:920px;display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto auto auto auto auto;align-content:center;column-gap:28px;padding:16px 24px}
@@ -113,8 +120,9 @@ dialog li{margin-bottom:6px}
       <path d="M138-17h14v34h-14z" fill="#c9c4b4"/><path d="M152-17h12a9 9 0 0 1 9 9V8a9 9 0 0 1-9 9h-12z" fill="#e8594a"/>
     </g>
   </svg>
-  <button id="continuar" hidden>Continuar partida <small id="quedan"></small></button>
+  <button id="continuar" hidden>Continuar <small id="quedan"></small></button>
   <div class="niveles" id="niveles"></div>
+  <button class="enlace" id="verGuardadas" hidden></button>
   <button class="enlace" data-ayuda>Cómo se juega</button>
   <button class="enlace" id="instalar" hidden>Instalar en el móvil</button>
 </main>
@@ -145,6 +153,8 @@ dialog li{margin-bottom:6px}
     <li>Los números <span class="boli">azules</span> son tuyos: puedes cambiarlos o borrarlos.</li>
     <li>Si un número ya está en la fila, la columna o la caja, no se coloca y cuenta como rechazado.</li>
     <li>Que un número se acepte no significa que sea el correcto. <b>Pista</b> corrige un número equivocado o, si no hay ninguno, rellena una casilla.</li>
+    <li>La partida se guarda sola en este móvil. Pulsa <b>Salir</b> cuando quieras y síguela desde el inicio. Puedes tener varias a medias.</li>
+    <li>Los sudokus que completes no vuelven a salir.</li>
   </ul>
   <div class="botones"><button class="si" data-cerrar>Entendido</button></div>
 </dialog>
@@ -157,9 +167,21 @@ dialog li{margin-bottom:6px}
   <div class="botones"><button class="si" data-cerrar>Entendido</button></div>
 </dialog>
 
+<dialog id="guardadas" aria-labelledby="guardadasT">
+  <h2 id="guardadasT">Partidas guardadas</h2>
+  <div id="lista"></div>
+  <div class="botones"><button class="si" data-cerrar>Cerrar</button></div>
+</dialog>
+
+<dialog id="agotados" aria-labelledby="agotadosT">
+  <h2 id="agotadosT">¡Los has jugado todos!</h2>
+  <p id="agotadosTexto"></p>
+  <div class="botones"><button class="si" id="reiniciar">Volver a empezar</button><button data-cerrar>Ahora no</button></div>
+</dialog>
+
 <dialog id="confirmar" aria-labelledby="confirmarT">
   <h2 id="confirmarT">¿Resolver el sudoku?</h2>
-  <p>Se rellenará entero y la partida terminará.</p>
+  <p>Se rellenará entero, la partida terminará y este sudoku no volverá a salir.</p>
   <div class="botones"><button class="si" id="confirmarSi">Resolver</button><button data-cerrar>Seguir jugando</button></div>
 </dialog>
 
@@ -169,26 +191,15 @@ dialog li{margin-bottom:6px}
   <div class="botones"><button class="si" id="otra">Jugar otra</button><button data-cerrar>Ver el tablero</button></div>
 </dialog>
 
+<script src="sudokus.js"></script>
 <script>
-// Los mismos sudokus que en Sudoku.java: 81 cifras por filas, el 0 es una casilla vacía.
 const NIVELES = [
-  {nombre: 'Fácil', sudokus: [
-    '809000310010083000000510020091037258000090601205000943050374080487000030023908460',
-    '724593000000406270000102003209005064106204890450809700040050908000308640060047000',
-    '601472905000890002000001080800607020900504008142008600000240076426083501700106040',
-    '800009003090000675350000081010082060024016809600004100046070398000000710003000526',
-    '014290056005007120002010794000000070031000560400060008150079040000150387047300000',
-    '030000027600000009087520040460000000700084305009207468010003076590702801000009054']},
-  {nombre: 'Normal', sudokus: [
-    '905480010001050760300070009008090003000032070030104008000500031100647000020000490',
-    '000902005090000030000030000605000400040006318908170500709260040300809000021057090',
-    '000062140102008005000073000000080070840035609000000500280300097090840260030007800']},
-  {nombre: 'Difícil', sudokus: [
-    '000090300106000080900806502420108005003600900700030000000000000000500040075060000',
-    '058030000000000000900005100009580000006040080200009004104200509020000400600004800',
-    '405019000060002000000030000040070090007000800006800203002300750050000900090400600']},
+  {nombre: 'Fácil', sudokus: SUDOKUS.facil},
+  {nombre: 'Normal', sudokus: SUDOKUS.normal},
+  {nombre: 'Difícil', sudokus: SUDOKUS.dificil},
 ];
-const CLAVE = 'sudoku-partida';
+const CLAVE = 'sudoku-datos';
+const CLAVE_ANTIGUA = 'sudoku-partida';   // la primera versión solo guardaba una partida
 const $ = id => document.getElementById(id);
 
 // ===== REGLAS =====
@@ -246,14 +257,36 @@ function prepararSudoku() {
   solucion = inicial;
   resolverTablero(solucion);
 }
+// Elige al azar un sudoku que no se haya completado ni esté en una partida guardada.
 function nuevaPartida(nivel) {
-  const total = NIVELES[nivel].sudokus.length;
-  let numero = Math.floor(Math.random() * total);
-  if (p && p.nivel === nivel && p.numero === numero) numero = (numero + 1) % total;   // no repetir el último
-  p = {nivel, numero, tablero: cargarSudoku(NIVELES[nivel].sudokus[numero]), historial: [],
+  leerDatos();
+  const usados = new Set(datos.completados[nivel]);
+  datos.partidas.forEach(g => { if (g.nivel === nivel) usados.add(g.numero); });
+  let libres = NIVELES[nivel].sudokus.map((_, i) => i).filter(i => !usados.has(i));
+  if (!libres.length) {
+    $('agotadosTexto').textContent = `No quedan sudokus nuevos de nivel ${NIVELES[nivel].nombre.toLowerCase()}. ` +
+      'Si vuelves a empezar, los completados podrán salir otra vez.';
+    $('reiniciar').onclick = () => {
+      $('agotados').close();
+      datos.completados[nivel] = [];
+      escribirDatos();
+      nuevaPartida(nivel);
+    };
+    return $('agotados').showModal();
+  }
+  if (p && p.nivel === nivel && libres.length > 1) libres = libres.filter(i => i !== p.numero);   // no repetir el último
+  const numero = libres[Math.floor(Math.random() * libres.length)];
+  p = {id: Date.now(), nivel, numero, tablero: cargarSudoku(NIVELES[nivel].sudokus[numero]), historial: [],
        aceptadas: 0, rechazadas: 0, sel: null, fin: false};
   prepararSudoku();
   abrirPartida('Toca una casilla y elige un número');
+}
+function seguirPartida(id) {
+  const g = datos.partidas.find(g => g.id === id);
+  if (!g) return mostrarInicio();
+  p = structuredClone(g);
+  prepararSudoku();
+  abrirPartida('Seguimos donde lo dejaste');
 }
 function abrirPartida(texto) {
   $('inicio').hidden = true;
@@ -362,28 +395,79 @@ function pintar() {
 function mostrarInicio() {
   $('partida').hidden = true;
   $('inicio').hidden = false;
-  $('continuar').hidden = !p || p.fin;
-  if (p) $('quedan').textContent = `${NIVELES[p.nivel].nombre}, quedan ${contarVacias(p.tablero)}`;
+  const [ultima] = datos.partidas, total = datos.partidas.length;
+  $('continuar').hidden = $('verGuardadas').hidden = !ultima;
+  if (!ultima) return;
+  $('quedan').textContent = `${NIVELES[ultima.nivel].nombre}, quedan ${contarVacias(ultima.tablero)}`;
+  $('verGuardadas').textContent = `Partidas guardadas (${total})`;
+}
+function pintarGuardadas() {
+  $('lista').replaceChildren(...datos.partidas.map(g => {
+    const fila = document.createElement('div'), abrir = document.createElement('button'), quitar = document.createElement('button');
+    const nombre = document.createElement('b'), detalle = document.createElement('small');
+    nombre.textContent = NIVELES[g.nivel].nombre;
+    detalle.textContent = `Quedan ${contarVacias(g.tablero)} casillas, ` +
+      new Date(g.fecha).toLocaleString('es', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+    abrir.append(nombre, detalle);
+    abrir.onclick = () => { $('guardadas').close(); seguirPartida(g.id); };
+    quitar.className = 'quitar';
+    quitar.textContent = 'Borrar';
+    quitar.onclick = () => {
+      if (!quitar.classList.contains('seguro')) {   // el primer toque solo pregunta
+        quitar.classList.add('seguro');
+        quitar.textContent = '¿Seguro?';
+        return;
+      }
+      leerDatos();
+      datos.partidas = datos.partidas.filter(otra => otra.id !== g.id);
+      escribirDatos();
+      mostrarInicio();
+      if (datos.partidas.length) pintarGuardadas(); else $('guardadas').close();
+    };
+    fila.append(abrir, quitar);
+    return fila;
+  }));
 }
 
 // ===== GUARDADO (solo en este navegador) =====
-function guardar() {
-  try { localStorage.setItem(CLAVE, JSON.stringify(p)); } catch { /* sin almacenamiento se juega igual */ }
-}
-function recuperar() {
+let datos = {partidas: [], completados: [[], [], []]};   // completados: posiciones en la lista de cada nivel
+
+const esPartida = g => NIVELES[g?.nivel]?.sudokus[g.numero] && g.tablero?.length === 9 && Array.isArray(g.historial);
+
+function leerDatos() {
   try {
-    const g = JSON.parse(localStorage.getItem(CLAVE));
-    if (g && NIVELES[g.nivel]?.sudokus[g.numero] && g.tablero?.length === 9 && Array.isArray(g.historial)) {
-      p = g;
-      prepararSudoku();
+    const d = JSON.parse(localStorage.getItem(CLAVE));
+    if (d) datos = {partidas: d.partidas.filter(esPartida), completados: NIVELES.map((_, i) => d.completados[i] || [])};
+  } catch { /* se sigue con lo que hay en memoria */ }
+}
+function escribirDatos() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch { /* sin almacenamiento se juega igual */ }
+}
+// Guarda la partida en curso la primera de la lista. Al terminar, la quita y apunta el sudoku como completado.
+function guardar() {
+  leerDatos();
+  datos.partidas = datos.partidas.filter(g => g.id !== p.id);
+  const hechos = datos.completados[p.nivel];
+  if (p.fin) { if (!hechos.includes(p.numero)) hechos.push(p.numero); }
+  else if (p.historial.length || p.aceptadas || p.rechazadas) datos.partidas.unshift({...structuredClone(p), fecha: Date.now()});
+  escribirDatos();
+}
+// Pasa la partida de la primera versión al formato nuevo.
+function convertirAntigua() {
+  try {
+    const g = JSON.parse(localStorage.getItem(CLAVE_ANTIGUA));
+    if (esPartida(g)) {
+      p = {...g, id: Date.now()};
+      guardar();
+      p = null;
     }
+    localStorage.removeItem(CLAVE_ANTIGUA);
   } catch { p = null; }
 }
-
 // ===== EVENTOS =====
 $('tablero').innerHTML = '<button></button>'.repeat(81);
 $('numeros').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button aria-label="Poner ${n}">${n}</button>`).join('');
-$('niveles').innerHTML = NIVELES.map(n => `<button>${n.nombre}<small>${n.sudokus.length} sudokus</small></button>`).join('');
+$('niveles').innerHTML = NIVELES.map(n => `<button>${n.nombre}</button>`).join('');
 
 [...$('tablero').children].forEach((boton, i) => boton.onclick = () => {
   if (p.fin) return;
@@ -393,7 +477,8 @@ $('niveles').innerHTML = NIVELES.map(n => `<button>${n.nombre}<small>${n.sudokus
 });
 [...$('numeros').children].forEach((boton, i) => boton.onclick = () => hacerJugada(i + 1));
 [...$('niveles').children].forEach((boton, i) => boton.onclick = () => nuevaPartida(i));
-$('continuar').onclick = () => abrirPartida('Seguimos donde lo dejaste');
+$('continuar').onclick = () => seguirPartida(datos.partidas[0]?.id);
+$('verGuardadas').onclick = () => { pintarGuardadas(); $('guardadas').showModal(); };
 $('salir').onclick = mostrarInicio;
 $('borrar').onclick = () => hacerJugada(0);
 $('deshacer').onclick = deshacer;
@@ -443,7 +528,10 @@ try {
   navigator.serviceWorker?.register('sw.js').catch(() => {});
 } catch { /* donde no se puede instalar, se juega igual en el navegador */ }
 
-recuperar();
+navigator.storage?.persist?.().catch(() => {});   // pide al navegador que no borre las partidas
+
+leerDatos();
+convertirAntigua();
 mostrarInicio();
 </script>
 </body>

@@ -1,10 +1,10 @@
 // Guarda la app en el móvil para poder jugar sin internet.
 // Con conexión se usa siempre la versión más nueva; sin conexión, la guardada.
-const CACHE = 'sudoku-v1';
-const ARCHIVOS = ['./', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
+const CACHE = 'sudoku-v2';
+const ARCHIVOS = ['./', 'sudokus.js', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
