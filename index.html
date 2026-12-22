@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sudoku de suicida0dj</title>
+<meta name="claude:search" content="Juego de sudoku para el móvil, en español. Se elige dificultad fácil, normal o difícil, se toca una casilla y se pone un número; avisa si choca con la fila, la columna o la caja. Tiene pista, deshacer, borrar y resolver. Fondo amarillo lápiz con tablero blanco y números en azul bolígrafo. También: sudoku game, puzzle de números 9x9.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffcc2e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#25221b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sudoku">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffcc2e,#25221b);--ink:light-dark(#1d1a12,#f6efdc);
+  --papel:light-dark(#fffdf6,#353127);--linea:light-dark(#cfc7b0,#5a5444);
+  --boli:light-dark(#1648d8,#94b6ff);--sel:light-dark(#ffb300,#8a6a12);
+  --zona:light-dark(#fff1c2,#423c2c);--igual:light-dark(#ffdf80,#5f5128);
+  --mal:light-dark(#b3150c,#ff9d90);--malf:light-dark(#ffd3cc,#6b2720);
+  --tecla:light-dark(#1d1a12,#f6efdc);--teclat:light-dark(#fffdf6,#25221b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--boli);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+h1{font-weight:700;line-height:1.05;margin:0}
+[hidden]{display:none!important}
+
+/* Inicio */
+#inicio{min-height:100%;max-width:440px;margin:auto;padding:24px 20px;display:flex;flex-direction:column;justify-content:center;gap:20px}
+#inicio h1{font-size:clamp(38px,12vw,52px)}
+#inicio svg{width:100%;max-height:38vh;display:block}
+.niveles{display:grid;gap:10px}
+.niveles button,#continuar{min-height:56px;border-radius:14px;padding:8px 18px;font-weight:700;font-size:19px;background:var(--papel);display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.niveles small{font-weight:400;font-size:15px}
+#continuar{background:var(--tecla);color:var(--teclat)}
+.enlace{background:none;text-decoration:underline;text-underline-offset:4px;min-height:44px;font-weight:500}
+
+/* Partida */
+#partida{min-height:100%;max-width:500px;margin:auto;padding:10px 12px 14px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.cabecera{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cabecera h1{font-size:21px}
+.cabecera button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:500;background:var(--papel)}
+.marcador{display:flex;justify-content:space-between;gap:8px;margin:0;font-size:14px}
+.marcador b{font-size:16px}
+#tablero{width:min(100%,max(270px,100dvh - 356px));aspect-ratio:1;margin:0 auto;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));background:var(--papel);border:3px solid var(--ink);border-radius:8px;overflow:hidden}
+#tablero button{background:none;padding:0;font-size:clamp(18px,6vw,27px);line-height:1;color:var(--boli);font-weight:500;border-right:1px solid var(--linea);border-bottom:1px solid var(--linea);border-radius:0}
+#tablero button:nth-child(9n){border-right:0}
+#tablero button:nth-child(n+73){border-bottom:0}
+#tablero button.cd{border-right:2px solid var(--ink)}
+#tablero button.cb{border-bottom:2px solid var(--ink)}
+#tablero .fija{color:var(--ink);font-weight:700}
+#tablero .zona{background:var(--zona)}
+#tablero .igual{background:var(--igual)}
+#tablero .sel{background:var(--sel)}
+#tablero .choca{background:var(--malf);color:var(--mal)}
+#tablero button:focus-visible{outline-offset:-3px}
+#aviso{margin:0;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:500;line-height:1.3;border-radius:12px;padding:4px 12px}
+#aviso.mal{background:var(--malf);color:var(--mal)}
+#numeros{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+#numeros button{height:54px;border-radius:10px;background:var(--tecla);color:var(--teclat);font-size:25px;font-weight:700;padding:0}
+.acciones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.acciones button{min-height:46px;border-radius:12px;background:var(--papel);font-weight:500;font-size:15px;padding:0 2px}
+
+/* Ventanas */
+dialog{border:0;border-radius:18px;background:var(--papel);color:var(--ink);width:min(420px,100vw - 32px);max-height:88%;padding:22px;overflow:auto}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 10px;font-size:25px;line-height:1.1}
+dialog p,dialog ul{margin:0 0 12px}
+dialog ul{padding-left:20px}
+dialog li{margin-bottom:6px}
+.boli{color:var(--boli);font-weight:700}
+.botones{display:grid;gap:8px;margin-top:16px}
+.botones button{min-height:48px;border-radius:12px;font-weight:700;background:var(--zona)}
+.botones .si{background:var(--tecla);color:var(--teclat)}
+
+@media(min-width:680px) and (max-height:760px){
+  #partida{max-width:920px;display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto auto auto auto auto;align-content:center;column-gap:28px;padding:16px 24px}
+  #tablero{grid-column:1;grid-row:1/6;width:min(100%,100dvh - 36px)}
+  #partida>:not(#tablero){grid-column:2}
+  #numeros{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #numeros button{height:40px}
+  .acciones button{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<main id="inicio">
+  <h1>Sudoku de suicida0dj</h1>
+  <svg viewBox="0 0 400 250" role="img" aria-label="Una caja de sudoku con una casilla por rellenar y un lápiz">
+    <g transform="rotate(-5 170 135)">
+      <rect x="62" y="28" width="216" height="216" rx="8" fill="#1d1a12" opacity=".28"/>
+      <rect x="52" y="18" width="216" height="216" rx="8" fill="#fffdf6" stroke="#1d1a12" stroke-width="6"/>
+      <rect x="196" y="90" width="72" height="72" fill="#ffb300"/>
+      <path d="M124 21v210M196 21v210M55 90h210M55 162h210" stroke="#1d1a12" stroke-width="2.5"/>
+      <g font-family="Rubik,sans-serif" font-size="48" font-weight="700" text-anchor="middle" fill="#1d1a12">
+        <text x="88" y="72">8</text><text x="160" y="72" fill="#1648d8">6</text><text x="231" y="72">7</text>
+        <text x="88" y="144" fill="#1648d8">4</text><text x="160" y="144">9</text>
+        <text x="88" y="216">3</text><text x="160" y="216">5</text><text x="231" y="216" fill="#1648d8">2</text>
+      </g>
+    </g>
+    <g transform="translate(236 128) rotate(-32)">
+      <path d="M8 14 40 34H190V44H40Z" fill="#1d1a12" opacity=".22"/>
+      <path d="M0 0 34-17V17Z" fill="#f3d3a0"/><path d="M0 0 12-6V6Z" fill="#1d1a12"/>
+      <path d="M34-17H138V-6H34Z" fill="#5d86ff"/><path d="M34-6H138V6H34Z" fill="#2f5fee"/><path d="M34 6H138V17H34Z" fill="#1648d8"/>
+      <path d="M138-17h14v34h-14z" fill="#c9c4b4"/><path d="M152-17h12a9 9 0 0 1 9 9V8a9 9 0 0 1-9 9h-12z" fill="#e8594a"/>
+    </g>
+  </svg>
+  <button id="continuar" hidden>Continuar partida <small id="quedan"></small></button>
+  <div class="niveles" id="niveles"></div>
+  <button class="enlace" data-ayuda>Cómo se juega</button>
+  <button class="enlace" id="instalar" hidden>Instalar en el móvil</button>
+</main>
+
+<main id="partida" hidden>
+  <div class="cabecera">
+    <button id="salir">Salir</button>
+    <h1 id="nivel"></h1>
+    <button data-ayuda>Ayuda</button>
+  </div>
+  <div id="tablero" role="group" aria-label="Tablero de sudoku"></div>
+  <p class="marcador"><span>Vacías <b id="vacias"></b></span><span>Aceptadas <b id="aceptadas"></b></span><span>Rechazadas <b id="rechazadas"></b></span></p>
+  <p id="aviso" role="status"></p>
+  <div style="display:grid;gap:10px">
+    <div id="numeros"></div>
+    <div class="acciones">
+      <button id="borrar">Borrar</button><button id="deshacer">Deshacer</button><button id="pista">Pista</button><button id="resolver">Resolver</button>
+    </div>
+  </div>
+</main>
+
+<dialog id="ayuda" aria-labelledby="ayudaT">
+  <h2 id="ayudaT">Cómo se juega</h2>
+  <p>Rellena todas las casillas vacías con números del 1 al 9, sin repetir ninguno en la misma fila, en la misma columna ni en la misma caja de 3 × 3.</p>
+  <ul>
+    <li>Toca una casilla y después un número.</li>
+    <li>Los números <b>negros</b> (claros en modo oscuro) venían en el sudoku y no se pueden cambiar.</li>
+    <li>Los números <span class="boli">azules</span> son tuyos: puedes cambiarlos o borrarlos.</li>
+    <li>Si un número ya está en la fila, la columna o la caja, no se coloca y cuenta como rechazado.</li>
+    <li>Que un número se acepte no significa que sea el correcto. <b>Pista</b> corrige un número equivocado o, si no hay ninguno, rellena una casilla.</li>
+  </ul>
+  <div class="botones"><button class="si" data-cerrar>Entendido</button></div>
+</dialog>
+
+<dialog id="instalacion" aria-labelledby="instalacionT">
+  <h2 id="instalacionT">Instalar en el móvil</h2>
+  <p><b>iPhone:</b> abre esta página en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».</p>
+  <p><b>Android:</b> abre esta página en Chrome, pulsa el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio».</p>
+  <p>Si has llegado desde WhatsApp u otra app, ábrela antes en el navegador.</p>
+  <div class="botones"><button class="si" data-cerrar>Entendido</button></div>
+</dialog>
+
+<dialog id="confirmar" aria-labelledby="confirmarT">
+  <h2 id="confirmarT">¿Resolver el sudoku?</h2>
+  <p>Se rellenará entero y la partida terminará.</p>
+  <div class="botones"><button class="si" id="confirmarSi">Resolver</button><button data-cerrar>Seguir jugando</button></div>
+</dialog>
+
+<dialog id="victoria" aria-labelledby="victoriaT">
+  <h2 id="victoriaT">¡Victoria!</h2>
+  <p id="resumen"></p>
+  <div class="botones"><button class="si" id="otra">Jugar otra</button><button data-cerrar>Ver el tablero</button></div>
+</dialog>
+
+<script>
+// Los mismos sudokus que en Sudoku.java: 81 cifras por filas, el 0 es una casilla vacía.
+const NIVELES = [
+  {nombre: 'Fácil', sudokus: [
+    '809000310010083000000510020091037258000090601205000943050374080487000030023908460',
+    '724593000000406270000102003209005064106204890450809700040050908000308640060047000',
+    '601472905000890002000001080800607020900504008142008600000240076426083501700106040',
+    '800009003090000675350000081010082060024016809600004100046070398000000710003000526',
+    '014290056005007120002010794000000070031000560400060008150079040000150387047300000',
+    '030000027600000009087520040460000000700084305009207468010003076590702801000009054']},
+  {nombre: 'Normal', sudokus: [
+    '905480010001050760300070009008090003000032070030104008000500031100647000020000490',
+    '000902005090000030000030000605000400040006318908170500709260040300809000021057090',
+    '000062140102008005000073000000080070840035609000000500280300097090840260030007800']},
+  {nombre: 'Difícil', sudokus: [
+    '000090300106000080900806502420108005003600900700030000000000000000500040075060000',
+    '058030000000000000900005100009580000006040080200009004104200509020000400600004800',
+    '405019000060002000000030000040070090007000800006800203002300750050000900090400600']},
+];
+const CLAVE = 'sudoku-partida';
+const $ = id => document.getElementById(id);
+
+// ===== REGLAS =====
+function estaEnFila(tablero, fila, columna, valor) {
+  for (let i = 0; i < 9; i++) if (i !== columna && tablero[fila][i] === valor) return true;
+  return false;
+}
+function estaEnColumna(tablero, fila, columna, valor) {
+  for (let i = 0; i < 9; i++) if (i !== fila && tablero[i][columna] === valor) return true;
+  return false;
+}
+function estaEnCaja(tablero, fila, columna, valor) {
+  const f0 = Math.floor(fila / 3) * 3, c0 = Math.floor(columna / 3) * 3;
+  for (let i = f0; i < f0 + 3; i++)
+    for (let j = c0; j < c0 + 3; j++)
+      if ((i !== fila || j !== columna) && tablero[i][j] === valor) return true;
+  return false;
+}
+// Devuelve el motivo por el que no se puede hacer la jugada, o '' si se puede.
+function motivoRechazo(tablero, fijas, fila, columna, valor) {
+  if (fijas[fila][columna]) return 'Ese número es fijo, no se puede cambiar';
+  if (valor === 0) return '';
+  if (estaEnFila(tablero, fila, columna, valor)) return `El ${valor} ya está en la fila`;
+  if (estaEnColumna(tablero, fila, columna, valor)) return `El ${valor} ya está en la columna`;
+  if (estaEnCaja(tablero, fila, columna, valor)) return `El ${valor} ya está en la caja`;
+  return '';
+}
+// Vuelta atrás: rellena la primera casilla vacía y sigue; si no hay salida, retrocede.
+function resolverTablero(tablero) {
+  for (let f = 0; f < 9; f++)
+    for (let c = 0; c < 9; c++)
+      if (tablero[f][c] === 0) {
+        for (let v = 1; v <= 9; v++)
+          if (!estaEnFila(tablero, f, c, v) && !estaEnColumna(tablero, f, c, v) && !estaEnCaja(tablero, f, c, v)) {
+            tablero[f][c] = v;
+            if (resolverTablero(tablero)) return true;
+            tablero[f][c] = 0;
+          }
+        return false;
+      }
+  return true;
+}
+const contarVacias = tablero => tablero.flat().filter(v => v === 0).length;
+
+// ===== PARTIDA =====
+let p = null;          // partida en curso
+let fijas, solucion;   // se calculan a partir del sudoku inicial
+let choques = [];      // casillas que han provocado el último rechazo
+
+const cargarSudoku = texto => Array.from({length: 9}, (_, f) => [...texto.slice(f * 9, f * 9 + 9)].map(Number));
+
+function prepararSudoku() {
+  const inicial = cargarSudoku(NIVELES[p.nivel].sudokus[p.numero]);
+  fijas = inicial.map(fila => fila.map(v => v !== 0));
+  solucion = inicial;
+  resolverTablero(solucion);
+}
+function nuevaPartida(nivel) {
+  const total = NIVELES[nivel].sudokus.length;
+  let numero = Math.floor(Math.random() * total);
+  if (p && p.nivel === nivel && p.numero === numero) numero = (numero + 1) % total;   // no repetir el último
+  p = {nivel, numero, tablero: cargarSudoku(NIVELES[nivel].sudokus[numero]), historial: [],
+       aceptadas: 0, rechazadas: 0, sel: null, fin: false};
+  prepararSudoku();
+  abrirPartida('Toca una casilla y elige un número');
+}
+function abrirPartida(texto) {
+  $('inicio').hidden = true;
+  $('partida').hidden = false;
+  $('nivel').textContent = NIVELES[p.nivel].nombre;
+  avisar(texto);
+  pintar();
+}
+function hacerJugada(valor) {
+  if (!p || p.fin) return;
+  if (!p.sel) return avisar('Primero toca una casilla');
+  const [f, c] = p.sel, anterior = p.tablero[f][c];
+  if (!fijas[f][c] && anterior === valor) return;   // no cambia nada
+  const motivo = motivoRechazo(p.tablero, fijas, f, c, valor);
+  if (motivo) {
+    p.rechazadas++;
+    avisar(motivo, true);
+    if (!fijas[f][c]) choques = buscarChoques(f, c, valor);
+  } else {
+    p.tablero[f][c] = valor;
+    p.historial.push([f, c, anterior]);
+    p.aceptadas++;
+    avisar('');
+  }
+  comprobarFinal();
+}
+function buscarChoques(f, c, valor) {
+  const lista = [];
+  for (let i = 0; i < 9; i++)
+    for (let j = 0; j < 9; j++)
+      if (p.tablero[i][j] === valor && (i !== f || j !== c) && vecinas(f, c, i, j)) lista.push(i * 9 + j);
+  return lista;
+}
+const vecinas = (f, c, i, j) => i === f || j === c ||
+  (Math.floor(i / 3) === Math.floor(f / 3) && Math.floor(j / 3) === Math.floor(c / 3));
+
+function darPista() {
+  if (!p || p.fin) return;
+  const malas = [], vacias = [];
+  p.tablero.forEach((fila, f) => fila.forEach((v, c) => {
+    if (v === 0) vacias.push([f, c]);
+    else if (v !== solucion[f][c]) malas.push([f, c]);
+  }));
+  const casilla = malas[0] || vacias[Math.floor(Math.random() * vacias.length)];
+  if (!casilla) return avisar('No hay pistas disponibles');
+  const [f, c] = casilla;
+  p.historial.push([f, c, p.tablero[f][c]]);
+  p.tablero[f][c] = solucion[f][c];
+  p.sel = [f, c];
+  avisar(malas.length ? `Pista: había un número mal, aquí va un ${solucion[f][c]}` : `Pista: aquí va un ${solucion[f][c]}`);
+  comprobarFinal();
+}
+function deshacer() {
+  if (!p || p.fin || !p.historial.length) return;
+  const [f, c, anterior] = p.historial.pop();
+  p.tablero[f][c] = anterior;
+  p.sel = [f, c];
+  avisar('Última jugada deshecha');
+  pintar();
+}
+function comprobarFinal() {
+  if (contarVacias(p.tablero) === 0) {
+    if (p.tablero.every((fila, f) => fila.every((v, c) => v === solucion[f][c]))) {
+      p.fin = true;
+      p.sel = null;
+      avisar('¡Sudoku completado!');
+      $('resumen').textContent = `Has completado un sudoku ${NIVELES[p.nivel].nombre.toLowerCase()}. ` +
+        `Jugadas aceptadas: ${p.aceptadas}. Jugadas rechazadas: ${p.rechazadas}.`;
+      $('victoria').showModal();
+    } else if (!$('aviso').classList.contains('mal')) {
+      avisar('Está lleno, pero hay algún número mal. Prueba con una pista', true);
+    }
+  }
+  pintar();
+}
+
+// ===== PANTALLA =====
+function avisar(texto, mal = false) {
+  choques = [];
+  $('aviso').textContent = texto;
+  $('aviso').classList.toggle('mal', mal);
+}
+function pintar() {
+  const [sf, sc] = p.sel || [-1, -1];
+  const elegido = p.sel ? p.tablero[sf][sc] : 0;
+  [...$('tablero').children].forEach((boton, i) => {
+    const f = Math.floor(i / 9), c = i % 9, v = p.tablero[f][c];
+    boton.textContent = v || '';
+    boton.className = [c === 2 || c === 5 ? 'cd' : '', f === 2 || f === 5 ? 'cb' : '', fijas[f][c] ? 'fija' : '',
+      choques.includes(i) ? 'choca' : f === sf && c === sc ? 'sel' : elegido && v === elegido ? 'igual'
+        : p.sel && vecinas(sf, sc, f, c) ? 'zona' : ''].join(' ');
+    boton.setAttribute('aria-label', `Fila ${'ABCDEFGHI'[f]}, columna ${c + 1}: ${v || 'vacía'}${fijas[f][c] ? ', fija' : ''}`);
+    boton.setAttribute('aria-pressed', f === sf && c === sc);
+  });
+  const puestos = p.tablero.flat();
+  [...$('numeros').children].forEach((boton, i) => {
+    boton.disabled = p.fin || puestos.filter(v => v === i + 1).length >= 9;
+  });
+  $('vacias').textContent = contarVacias(p.tablero);
+  $('aceptadas').textContent = p.aceptadas;
+  $('rechazadas').textContent = p.rechazadas;
+  $('borrar').disabled = $('pista').disabled = $('resolver').disabled = p.fin;
+  $('deshacer').disabled = p.fin || !p.historial.length;
+  guardar();
+}
+function mostrarInicio() {
+  $('partida').hidden = true;
+  $('inicio').hidden = false;
+  $('continuar').hidden = !p || p.fin;
+  if (p) $('quedan').textContent = `${NIVELES[p.nivel].nombre}, quedan ${contarVacias(p.tablero)}`;
+}
+
+// ===== GUARDADO (solo en este navegador) =====
+function guardar() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(p)); } catch { /* sin almacenamiento se juega igual */ }
+}
+function recuperar() {
+  try {
+    const g = JSON.parse(localStorage.getItem(CLAVE));
+    if (g && NIVELES[g.nivel]?.sudokus[g.numero] && g.tablero?.length === 9 && Array.isArray(g.historial)) {
+      p = g;
+      prepararSudoku();
+    }
+  } catch { p = null; }
+}
+
+// ===== EVENTOS =====
+$('tablero').innerHTML = '<button></button>'.repeat(81);
+$('numeros').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button aria-label="Poner ${n}">${n}</button>`).join('');
+$('niveles').innerHTML = NIVELES.map(n => `<button>${n.nombre}<small>${n.sudokus.length} sudokus</small></button>`).join('');
+
+[...$('tablero').children].forEach((boton, i) => boton.onclick = () => {
+  if (p.fin) return;
+  p.sel = [Math.floor(i / 9), i % 9];
+  avisar('');
+  pintar();
+});
+[...$('numeros').children].forEach((boton, i) => boton.onclick = () => hacerJugada(i + 1));
+[...$('niveles').children].forEach((boton, i) => boton.onclick = () => nuevaPartida(i));
+$('continuar').onclick = () => abrirPartida('Seguimos donde lo dejaste');
+$('salir').onclick = mostrarInicio;
+$('borrar').onclick = () => hacerJugada(0);
+$('deshacer').onclick = deshacer;
+$('pista').onclick = darPista;
+$('resolver').onclick = () => $('confirmar').showModal();
+$('confirmarSi').onclick = () => {
+  $('confirmar').close();
+  p.tablero = solucion.map(fila => [...fila]);
+  p.fin = true;
+  p.sel = null;
+  avisar('Sudoku resuelto automáticamente. Pulsa Salir para jugar otro');
+  pintar();
+};
+$('otra').onclick = () => { $('victoria').close(); nuevaPartida(p.nivel); };
+document.querySelectorAll('[data-ayuda]').forEach(b => b.onclick = () => $('ayuda').showModal());
+document.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+addEventListener('keydown', e => {
+  if ($('partida').hidden || !p || p.fin || document.querySelector('dialog[open]')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return deshacer(); }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const paso = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]}[e.key];
+  if (paso) {
+    e.preventDefault();
+    const [f, c] = p.sel || [0, 0];
+    p.sel = p.sel ? [(f + paso[0] + 9) % 9, (c + paso[1] + 9) % 9] : [0, 0];
+    avisar('');
+    pintar();
+    $('tablero').children[p.sel[0] * 9 + p.sel[1]].focus();
+  } else if (/^[1-9]$/.test(e.key)) hacerJugada(Number(e.key));
+  else if (['0', 'Backspace', 'Delete'].includes(e.key)) hacerJugada(0);
+});
+
+// ===== INSTALACIÓN =====
+let instalador = null;   // Android avisa cuando la app se puede instalar
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalador = e; });
+addEventListener('appinstalled', () => { $('instalar').hidden = true; });
+$('instalar').onclick = async () => {
+  if (!instalador) return $('instalacion').showModal();
+  const aviso = instalador;
+  instalador = null;
+  await aviso.prompt();
+};
+const yaInstalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+try {
+  navigator.serviceWorker?.register('sw.js').then(() => { $('instalar').hidden = !!yaInstalada; }, () => {});
+} catch { /* donde no se puede instalar, se juega igual en el navegador */ }
+
+recuperar();
+mostrarInicio();
+</script>
+</body>
+</html>

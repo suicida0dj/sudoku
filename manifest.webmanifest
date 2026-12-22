@@ -1,0 +1,17 @@
+{
+  "name": "Sudoku de suicida0dj",
+  "short_name": "Sudoku",
+  "description": "Sudoku en español con tres dificultades, pistas y deshacer.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffcc2e",
+  "theme_color": "#ffcc2e",
+  "icons": [
+    {"src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
